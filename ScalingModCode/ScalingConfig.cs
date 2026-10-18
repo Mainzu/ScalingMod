@@ -22,5 +22,11 @@ public class ScalingConfig : SimpleModConfig
     [ConfigSlider(0.0, 1.0, 0.01, Format = "{0:0.00}")]
     public static double BossFightReward { get; set; } = 0.25;
 
+    // Display only, per player: not synced from the host in co-op.
+    [ConfigSection("DisplaySection")]
+    public static bool ShowRewardPreview { get; set; } = true;
+
+    public static bool ShowEnemyTooltip { get; set; } = true;
+
     public static int ToHundredths(double x) => (int)Math.Round(x * 100.0);
 }

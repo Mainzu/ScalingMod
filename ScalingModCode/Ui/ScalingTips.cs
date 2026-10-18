@@ -107,7 +107,7 @@ public static class ScalingTips
     {
         public static void Postfix(Creature __instance, ref IEnumerable<IHoverTip> __result)
         {
-            if (__instance.Side != CombatSide.Enemy || __instance.CombatState == null) return;
+            if (!ScalingConfig.ShowEnemyTooltip || __instance.Side != CombatSide.Enemy || __instance.CombatState == null) return;
 
             decimal x = ScalingSettings.EnemyX(__instance.CombatState.RunState);
             if (x <= 0m) return;

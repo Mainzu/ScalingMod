@@ -43,8 +43,9 @@ public sealed class ScalingReward : CustomReward
     public override bool IsPopulated => true;
 
     // Hover preview: what taking this pickup changes. Recomputed on each hover, so it stays right after taking another.
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
-        [ScalingTips.RewardPreview(ScalingParty.Hundredths(Player.RunState), Hundredths)];
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => ScalingConfig.ShowRewardPreview
+        ? [ScalingTips.RewardPreview(ScalingParty.Hundredths(Player.RunState), Hundredths)]
+        : [];
 
     protected override string IconPath => "scaling_relic.png".RelicImagePath();
 

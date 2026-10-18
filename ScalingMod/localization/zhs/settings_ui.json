@@ -8,5 +8,10 @@
   "SCALINGMOD-ELITE_FIGHT_REWARD.title": "精英战斗",
   "SCALINGMOD-ELITE_FIGHT_REWARD.hover.desc": "精英战斗后，拾取一次递增所增加的递增值。设为0则不再在此类战斗后提供。",
   "SCALINGMOD-BOSS_FIGHT_REWARD.title": "Boss战斗",
-  "SCALINGMOD-BOSS_FIGHT_REWARD.hover.desc": "Boss战斗后，拾取一次递增所增加的递增值。设为0则不再在此类战斗后提供。"
+  "SCALINGMOD-BOSS_FIGHT_REWARD.hover.desc": "Boss战斗后，拾取一次递增所增加的递增值。设为0则不再在此类战斗后提供。",
+  "SCALINGMOD-DISPLAY_SECTION.title": "显示",
+  "SCALINGMOD-SHOW_REWARD_PREVIEW.title": "递增奖励提示",
+  "SCALINGMOD-SHOW_REWARD_PREVIEW.hover.desc": "悬停在递增奖励上时，显示拾取后的变化。只影响你自己的画面。",
+  "SCALINGMOD-SHOW_ENEMY_TOOLTIP.title": "敌人提示",
+  "SCALINGMOD-SHOW_ENEMY_TOOLTIP.hover.desc": "悬停在敌人上时，显示其递增倍率。只影响你自己的画面。"
 }

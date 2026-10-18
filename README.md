@@ -27,7 +27,7 @@ Take no attack damage in a fight and two Scaling pickups are offered instead of 
 
 ### Configuration
 
-In the Mod Config menu you can set the starting scaling of new runs and how much each reward is worth (in co-op, the host's settings are used). The dev console has a `scaling` command: `scaling add 0.5`, `scaling set 1`, `scaling get`.
+In the Mod Config menu you can set the starting scaling of new runs and how much each reward is worth (in co-op, the host's settings are used), and turn the reward preview and enemy tooltips off. The dev console has a `scaling` command: `scaling add 0.5`, `scaling set 1`, `scaling get`.
 
 ### Languages
 

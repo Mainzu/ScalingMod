@@ -8,5 +8,10 @@
   "SCALINGMOD-ELITE_FIGHT_REWARD.title": "Elite fight",
   "SCALINGMOD-ELITE_FIGHT_REWARD.hover.desc": "How much scaling one Scaling pickup adds after an elite fight. Set to 0 to stop offering it there.",
   "SCALINGMOD-BOSS_FIGHT_REWARD.title": "Boss fight",
-  "SCALINGMOD-BOSS_FIGHT_REWARD.hover.desc": "How much scaling one Scaling pickup adds after a boss fight. Set to 0 to stop offering it there."
+  "SCALINGMOD-BOSS_FIGHT_REWARD.hover.desc": "How much scaling one Scaling pickup adds after a boss fight. Set to 0 to stop offering it there.",
+  "SCALINGMOD-DISPLAY_SECTION.title": "Display",
+  "SCALINGMOD-SHOW_REWARD_PREVIEW.title": "Tooltip on scaling pickups",
+  "SCALINGMOD-SHOW_REWARD_PREVIEW.hover.desc": "Hovering a Scaling reward shows what taking it changes. Only affects your screen.",
+  "SCALINGMOD-SHOW_ENEMY_TOOLTIP.title": "Tooltip on enemies",
+  "SCALINGMOD-SHOW_ENEMY_TOOLTIP.hover.desc": "Hovering an enemy shows how much it's scaled. Only affects your screen."
 }

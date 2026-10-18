@@ -8,5 +8,10 @@
   "SCALINGMOD-ELITE_FIGHT_REWARD.title": "菁英戰鬥",
   "SCALINGMOD-ELITE_FIGHT_REWARD.hover.desc": "菁英戰鬥後，拾取一次遞增所增加的遞增值。設為0則不再於此類戰鬥後提供。",
   "SCALINGMOD-BOSS_FIGHT_REWARD.title": "頭目戰鬥",
-  "SCALINGMOD-BOSS_FIGHT_REWARD.hover.desc": "頭目戰鬥後，拾取一次遞增所增加的遞增值。設為0則不再於此類戰鬥後提供。"
+  "SCALINGMOD-BOSS_FIGHT_REWARD.hover.desc": "頭目戰鬥後，拾取一次遞增所增加的遞增值。設為0則不再於此類戰鬥後提供。",
+  "SCALINGMOD-DISPLAY_SECTION.title": "顯示",
+  "SCALINGMOD-SHOW_REWARD_PREVIEW.title": "遞增獎勵提示",
+  "SCALINGMOD-SHOW_REWARD_PREVIEW.hover.desc": "懸停在遞增獎勵上時，顯示拾取後的變化。只影響你自己的畫面。",
+  "SCALINGMOD-SHOW_ENEMY_TOOLTIP.title": "敵人提示",
+  "SCALINGMOD-SHOW_ENEMY_TOOLTIP.hover.desc": "懸停在敵人上時，顯示其遞增倍率。只影響你自己的畫面。"
 }
