@@ -27,7 +27,7 @@ Take no attack damage in a fight and two Scaling pickups are offered instead of 
 
 ### Configuration
 
-In the Mod Config menu you can set the starting scaling of new runs and how much each reward is worth. The dev console has a `scaling` command: `scaling add 0.5`, `scaling set 1`, `scaling get`.
+In the Mod Config menu you can set the starting scaling of new runs and how much each reward is worth (in co-op, the host's settings are used). The dev console has a `scaling` command: `scaling add 0.5`, `scaling set 1`, `scaling get`.
 
 ### Languages
 
@@ -37,7 +37,7 @@ English, Simplified Chinese and Traditional Chinese. Other languages fall back t
 
 Subscribe on the Steam Workshop, along with [BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127).
 
-In co-op, scaling is shared by the whole party: every player's pickups add to one party total, enemies scale by it, and everyone gets the same rewards. Decide together how much to pick up. Every player needs the mod with the same settings.
+In co-op, scaling is shared by the whole party: every player's pickups add to one party total, enemies scale by it, and everyone gets the same rewards. Decide together how much to pick up. The host's Mod Config settings apply to everyone.
 
 ## About this mod
 

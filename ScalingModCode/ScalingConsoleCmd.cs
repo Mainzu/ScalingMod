@@ -17,7 +17,7 @@ public class ScalingConsoleCmd : AbstractConsoleCmd
 
     public override string CmdName => "scaling";
 
-    public override string Args => "[add|set|get] <amount:decimal>";
+    public override string Args => "[add|set|get] <amount:decimal> [delaySeconds:int]";
 
     public override string Description =>
         "View or change your scaling. 'add' works like taking Scaling pickups (milestones trigger), 'set' changes it silently.";
@@ -48,15 +48,18 @@ public class ScalingConsoleCmd : AbstractConsoleCmd
         int hundredths = (int)Math.Round(amount * 100m);
         int current = ScalingParty.Hundredths(issuingPlayer.RunState);
         int target = Math.Max(0, action == "add" ? current + hundredths : hundredths);
-        return new CmdResult(Apply(issuingPlayer, action, target), success: true, $"Party scaling set to {target / 100m:0.00}");
+        // Optional delay, e.g. to close the console and hover a reward before the change lands.
+        int delay = args.Length >= 3 && int.TryParse(args[2], out int seconds) ? Math.Max(0, seconds) : 0;
+        string when = delay > 0 ? $" in {delay}s" : "";
+        return new CmdResult(Apply(issuingPlayer, action, target, delay), success: true, $"Party scaling set to {target / 100m:0.00}{when}");
     }
 
-    private static Task Apply(Player player, string action, int target)
+    private static async Task Apply(Player player, string action, int target, int delaySeconds)
     {
+        if (delaySeconds > 0) await Task.Delay(delaySeconds * 1000);
         int current = ScalingParty.Hundredths(player.RunState);
-        return action == "add" && target > current
-            ? ScalingParty.Gain(player.RunState, target - current)
-            : ScalingParty.Set(player.RunState, target);
+        if (action == "add" && target > current) await ScalingParty.Gain(player.RunState, target - current);
+        else await ScalingParty.Set(player.RunState, target);
     }
 
     public override CompletionResult GetArgumentCompletions(Player? player, string[] args)

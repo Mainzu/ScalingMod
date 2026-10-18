@@ -10,13 +10,13 @@ namespace ScalingMod.ScalingModCode;
 /// </summary>
 public static class ScalingSettings
 {
-    /// How much x (in hundredths) one Scaling pickup adds, by the room it was earned in. Set in <see cref="ScalingConfig"/>.
-    public static int GainFor(RoomType roomType) => ScalingConfig.ToHundredths(roomType switch
+    /// How much x (in hundredths) one Scaling pickup adds, by the room it was earned in. From the config (the host's in co-op, see <see cref="HostSettings"/>).
+    public static int GainFor(RoomType roomType) => roomType switch
     {
-        RoomType.Elite => ScalingConfig.EliteFightReward,
-        RoomType.Boss => ScalingConfig.BossFightReward,
-        _ => ScalingConfig.NormalFightReward,
-    });
+        RoomType.Elite => HostSettings.Current.Elite,
+        RoomType.Boss => HostSettings.Current.Boss,
+        _ => HostSettings.Current.Normal,
+    };
 
     /// Enemy HP, Block and survival statuses.
     public static decimal EnemyDefenseMultiplier(decimal x) => (decimal)Math.Exp((double)x);
