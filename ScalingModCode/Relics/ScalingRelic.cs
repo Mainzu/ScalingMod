@@ -65,15 +65,14 @@ public sealed class ScalingRelic : ScalingModRelic
     // Only obtainable through the Scaling reward, never from random relic drops.
     public override bool IsAllowed(IRunState runState) => false;
 
-    /// Adds to x and, for every whole number crossed, repeats the pickup effects of the player's other relics.
-    public async Task Gain(int hundredths)
+    /// For each whole number in (fromLevel, toLevel], repeats the pickup effects of the player's other relics.
+    /// The range is fixed by the caller, so overlapping gains (another player's pickup arriving mid-loop) never
+    /// repeat a level. Called by <see cref="ScalingParty"/> after every relic already holds the new value.
+    public async Task RunMilestones(int fromLevel, int toLevel)
     {
-        int before = Hundredths / 100;
-        Hundredths += hundredths;
-        Flash();
-        // Popups only on the machine of the player who took the reward; other clients just apply the effects.
+        // Popups only on this player's own machine; other machines just apply the effects.
         bool showPopups = LocalContext.IsMe(Owner) && !TestMode.IsOn;
-        for (int level = before + 1; level <= Hundredths / 100; level++)
+        for (int level = fromLevel + 1; level <= toLevel; level++)
         {
             List<RelicModel> relics = Owner.Relics.Where(r => r != this && r.HasUponPickupEffect).ToList();
             if (showPopups) await MilestonePopup.ShowMilestone(level, relics.Count);

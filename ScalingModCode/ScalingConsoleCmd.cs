@@ -1,10 +1,8 @@
 using System.Globalization;
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.DevConsole;
 using MegaCrit.Sts2.Core.DevConsole.ConsoleCommands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Runs;
-using ScalingMod.ScalingModCode.Relics;
 
 namespace ScalingMod.ScalingModCode;
 
@@ -20,7 +18,7 @@ public class ScalingConsoleCmd : AbstractConsoleCmd
     public override string Args => "[add|set|get] <amount:decimal> [delaySeconds:int]";
 
     public override string Description =>
-        "View or change your scaling. 'add' works like taking Scaling pickups (milestones trigger), 'set' changes it silently.";
+        "View or change the party's scaling. 'add' works like taking Scaling pickups (milestones trigger), 'set' changes it silently. The optional delay is for testing; in co-op, changes during the delay can land differently per machine.";
 
     public override bool IsNetworked => true;
 
@@ -46,18 +44,18 @@ public class ScalingConsoleCmd : AbstractConsoleCmd
         }
 
         int hundredths = (int)Math.Round(amount * 100m);
-        int current = ScalingParty.Hundredths(issuingPlayer.RunState);
-        int target = Math.Max(0, action == "add" ? current + hundredths : hundredths);
         // Optional delay, e.g. to close the console and hover a reward before the change lands.
         int delay = args.Length >= 3 && int.TryParse(args[2], out int seconds) ? Math.Max(0, seconds) : 0;
         string when = delay > 0 ? $" in {delay}s" : "";
-        return new CmdResult(Apply(issuingPlayer, action, target, delay), success: true, $"Party scaling set to {target / 100m:0.00}{when}");
+        return new CmdResult(Apply(issuingPlayer, action, hundredths, delay), success: true, $"Scaling {action} {amount}{when}");
     }
 
-    private static async Task Apply(Player player, string action, int target, int delaySeconds)
+    private static async Task Apply(Player player, string action, int hundredths, int delaySeconds)
     {
         if (delaySeconds > 0) await Task.Delay(delaySeconds * 1000);
+        // Worked out after the delay, so pickups taken during it aren't lost.
         int current = ScalingParty.Hundredths(player.RunState);
+        int target = Math.Max(0, action == "add" ? current + hundredths : hundredths);
         if (action == "add" && target > current) await ScalingParty.Gain(player.RunState, target - current);
         else await ScalingParty.Set(player.RunState, target);
     }

@@ -21,22 +21,45 @@ public static class ScalingParty
     public static async Task Gain(IRunState runState, int hundredths)
     {
         int target = Hundredths(runState) + hundredths;
+        await EnsureRelics(runState);
+
+        // Raise every relic in one go, with no await in between: other players' actions (which can run whenever their
+        // network message arrives) must see the same value on every machine. Milestone effects can await (popups,
+        // card choices), so they run afterwards.
+        var milestones = new List<(ScalingRelic Relic, int From, int To)>();
         foreach (var player in runState.Players)
         {
-            ScalingRelic relic = player.GetRelic<ScalingRelic>() ?? await RelicCmd.Obtain<ScalingRelic>(player);
-            if (target > relic.Hundredths) await relic.Gain(target - relic.Hundredths);
+            ScalingRelic relic = player.GetRelic<ScalingRelic>()!;
+            if (target <= relic.Hundredths) continue;
+            milestones.Add((relic, relic.Hundredths / 100, target / 100));
+            relic.Hundredths = target;
+            relic.Flash();
         }
         ScalingTips.RefreshRewardPreview();
+
+        foreach (var (relic, from, to) in milestones)
+        {
+            await relic.RunMilestones(from, to);
+        }
     }
 
     /// Sets the party total directly, without milestone effects.
     public static async Task Set(IRunState runState, int hundredths)
     {
+        await EnsureRelics(runState);
         foreach (var player in runState.Players)
         {
-            ScalingRelic relic = player.GetRelic<ScalingRelic>() ?? await RelicCmd.Obtain<ScalingRelic>(player);
-            relic.Hundredths = hundredths;
+            player.GetRelic<ScalingRelic>()!.Hundredths = hundredths;
         }
         ScalingTips.RefreshRewardPreview();
+    }
+
+    /// Gives the Scaling relic to players who don't have it yet, before any value changes.
+    private static async Task EnsureRelics(IRunState runState)
+    {
+        foreach (var player in runState.Players)
+        {
+            if (player.GetRelic<ScalingRelic>() == null) await RelicCmd.Obtain<ScalingRelic>(player);
+        }
     }
 }
