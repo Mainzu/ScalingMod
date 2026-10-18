@@ -43,7 +43,7 @@ public static class EnemyScalingPatches
         public static void Prefix(IRunState runState, Creature? dealer, ref decimal damage, ValueProp props)
         {
             if (dealer?.Side != CombatSide.Enemy || !props.HasFlag(ValueProp.Move)) return;
-            decimal x = TotalX(runState);
+            decimal x = EnemyX(runState);
             if (x > 0m) damage *= EnemyOffenseMultiplier(x);
         }
     }
@@ -54,7 +54,7 @@ public static class EnemyScalingPatches
         public static void Prefix(ICombatState combatState, Creature target, ref decimal block, ValueProp props)
         {
             if (target.Side != CombatSide.Enemy || !props.IsPoweredCardOrMonsterMoveBlock()) return;
-            decimal x = TotalX(combatState.RunState);
+            decimal x = EnemyX(combatState.RunState);
             if (x > 0m) block *= EnemyDefenseMultiplier(x);
         }
     }
@@ -64,7 +64,7 @@ public static class EnemyScalingPatches
     {
         public static void Postfix(ICombatState combatState, PowerModel canonicalPower, Creature target, Creature? giver, ref decimal __result)
         {
-            decimal x = TotalX(combatState.RunState);
+            decimal x = EnemyX(combatState.RunState);
             if (x <= 0m) return;
 
             decimal multiplier = MultiplierFor(canonicalPower, target, giver, __result);

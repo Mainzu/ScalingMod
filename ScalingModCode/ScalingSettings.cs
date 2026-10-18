@@ -27,7 +27,19 @@ public static class ScalingSettings
     /// Player rewards: gold, max HP gain, relic and potion effects.
     public static decimal RewardMultiplier(decimal x) => 1m + x;
 
-    /// Combined x across all players; in co-op every player's Scaling strengthens the shared enemies.
-    public static decimal TotalX(IRunState runState) =>
-        runState.Players.Sum(p => p.GetRelic<ScalingRelic>()?.X ?? 0m);
+    /// The x enemies are scaled by: the party's shared scaling.
+    public static decimal EnemyX(IRunState runState) => ScalingParty.X(runState);
+
+    /// Formatted values shown in tooltips (relic, reward preview, enemies), keyed by localization variable name.
+    public static IEnumerable<(string Name, string Value)> DescriptionValues(decimal x)
+    {
+        int whole = (int)Math.Floor(x);
+        yield return ("Scaling", $"{x:0.00}");
+        yield return ("EnemyDefense", $"×{EnemyDefenseMultiplier(x):0.00}");
+        yield return ("EnemyOffense", $"×{EnemyOffenseMultiplier(x):0.00}");
+        yield return ("Rewards", $"×{RewardMultiplier(x):0.00}");
+        yield return ("UpgradeChance", $"+{x * 100m:0}%");
+        yield return ("ExtraUpgrades", $"+{whole}");
+        yield return ("NextMilestone", $"{whole + 1}.00");
+    }
 }

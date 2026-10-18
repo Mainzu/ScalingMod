@@ -18,7 +18,7 @@ public static class ScaleEnemyHpPatch
         RunState? runState = RunManager.Instance?.DebugOnlyGetState();
         if (runState == null) return hp;
 
-        decimal x = ScalingSettings.TotalX(runState);
+        decimal x = ScalingSettings.EnemyX(runState);
         if (x <= 0m) return hp;
         return Math.Max(1m, Math.Round(hp * ScalingSettings.EnemyDefenseMultiplier(x)));
     }

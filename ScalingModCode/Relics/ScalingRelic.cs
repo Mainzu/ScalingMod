@@ -48,27 +48,15 @@ public sealed class ScalingRelic : ScalingModRelic
 
     public decimal X => Hundredths / 100m;
 
-    protected override IEnumerable<DynamicVar> CanonicalVars => DescriptionValues(0)
+    protected override IEnumerable<DynamicVar> CanonicalVars => DescriptionValues(0m)
         .Select(v => (DynamicVar)new StringVar(v.Name, v.Value));
 
     // Text lives in ScalingMod/localization/<lang>/relics.json. Not the in-code Localization property:
     // BaseLib writes that over the loaded table, which would replace every translation with English.
 
-    private static IEnumerable<(string Name, string Value)> DescriptionValues(int hundredths)
-    {
-        decimal x = hundredths / 100m;
-        yield return ("Scaling", $"{x:0.00}");
-        yield return ("EnemyDefense", $"×{EnemyDefenseMultiplier(x):0.00}");
-        yield return ("EnemyOffense", $"×{EnemyOffenseMultiplier(x):0.00}");
-        yield return ("Rewards", $"×{RewardMultiplier(x):0.00}");
-        yield return ("UpgradeChance", $"+{x * 100m:0}%");
-        yield return ("ExtraUpgrades", $"+{hundredths / 100}");
-        yield return ("NextMilestone", $"{hundredths / 100 + 1}.00");
-    }
-
     private void UpdateDescriptionVars()
     {
-        foreach ((string name, string value) in DescriptionValues(Hundredths))
+        foreach ((string name, string value) in DescriptionValues(X))
         {
             if (DynamicVars[name] is StringVar var) var.StringValue = value;
         }

@@ -2,16 +2,18 @@ using BaseLib.Abstracts;
 using BaseLib.Patches.Content;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Rewards;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using ScalingMod.ScalingModCode.Extensions;
 using ScalingMod.ScalingModCode.Relics;
+using ScalingMod.ScalingModCode.Ui;
 
 namespace ScalingMod.ScalingModCode.Rewards;
 
 /// <summary>
-/// Optional combat reward. Taking it raises the player's scaling factor x (granting <see cref="ScalingRelic"/> if needed).
+/// Optional combat reward. Taking it raises the party's scaling (see <see cref="ScalingParty"/>).
 /// </summary>
 public sealed class ScalingReward : CustomReward
 {
@@ -40,6 +42,10 @@ public sealed class ScalingReward : CustomReward
 
     public override bool IsPopulated => true;
 
+    // Hover preview: what taking this pickup changes. Recomputed on each hover, so it stays right after taking another.
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [ScalingTips.RewardPreview(ScalingParty.Hundredths(Player.RunState), Hundredths)];
+
     protected override string IconPath => "scaling_relic.png".RelicImagePath();
 
     public override CreateRewardFromSave<CustomReward> DeserializeMethod => CreateFromSerializable;
@@ -59,9 +65,8 @@ public sealed class ScalingReward : CustomReward
 
     protected override async Task<bool> OnSelect()
     {
-        ScalingRelic relic = Player.GetRelic<ScalingRelic>() ?? await RelicCmd.Obtain<ScalingRelic>(Player);
-        await relic.Gain(Hundredths);
-        MainFile.Logger.Info($"Player {Player.NetId} took Scaling, x is now {relic.X}");
+        await ScalingParty.Gain(Player.RunState, Hundredths);
+        MainFile.Logger.Info($"Player {Player.NetId} took Scaling, party scaling is now {ScalingParty.X(Player.RunState)}");
         return true;
     }
 

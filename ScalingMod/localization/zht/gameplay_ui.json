@@ -6,5 +6,10 @@
   "SCALINGMOD-MILESTONE.continue": "繼續",
   "SCALINGMOD-MILESTONE_RELIC.title": "{relic}（{position}/{total}）",
   "SCALINGMOD-MILESTONE_RELIC.body": "[img=96x96]{icon}[/img]\n{description}\n\n[gold]這個拾取時效果將重複觸發。[/gold]",
-  "SCALINGMOD-MILESTONE_RELIC.trigger": "觸發"
+  "SCALINGMOD-MILESTONE_RELIC.trigger": "觸發",
+  "SCALINGMOD-ENEMY_TIP.title": "已遞增（{Scaling}）",
+  "SCALINGMOD-ENEMY_TIP.description": "生命值、格擋、防禦性效果 [red]{EnemyDefense}[/red]\n基礎傷害、進攻性效果 [red]{EnemyOffense}[/red]",
+  "SCALINGMOD-REWARD_TIP.title": "如果拾取",
+  "SCALINGMOD-REWARD_TIP.description": "遞增值 [gold]{ScalingBefore}[/gold] → [gold]{ScalingAfter}[/gold]\n[red]敵人[/red]\n生命值、格擋、防禦性效果 {EnemyDefenseBefore} → [red]{EnemyDefenseAfter}[/red]\n基礎傷害、進攻性效果 {EnemyOffenseBefore} → [red]{EnemyOffenseAfter}[/red]\n[green]你[/green]\n金幣、最大生命、遺物、藥水 {RewardsBefore} → [green]{RewardsAfter}[/green]\n卡牌獎勵升級機率 {UpgradeChanceBefore} → [green]{UpgradeChanceAfter}[/green]{Milestone}",
+  "SCALINGMOD-REWARD_TIP.milestone": "[gold]達到{level}：遺物的拾取時效果重複觸發，卡牌可以多升級一次。[/gold]"
 }

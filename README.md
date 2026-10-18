@@ -12,7 +12,7 @@ A Slay the Spire 2 mod for runs that want more challenge. After every fight with
 | Elite | +0.05 |
 | Boss | +0.25 |
 
-Take no attack damage in a fight and two Scaling pickups are offered instead of one. Your scaling lives on the **Scaling** relic, whose tooltip shows your current multipliers.
+Take no attack damage in a fight and two Scaling pickups are offered instead of one. Your scaling lives on the **Scaling** relic, whose tooltip shows your current multipliers. Hovering a Scaling reward previews what it will change, and hovering an enemy shows how much it's scaled.
 
 ### Enemies (exponential)
 
@@ -35,7 +35,9 @@ English, Simplified Chinese and Traditional Chinese. Other languages fall back t
 
 ## Installation
 
-Subscribe on the Steam Workshop, along with [BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127). In co-op, every player needs the mod with the same settings.
+Subscribe on the Steam Workshop, along with [BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127).
+
+In co-op, scaling is shared by the whole party: every player's pickups add to one party total, enemies scale by it, and everyone gets the same rewards. Decide together how much to pick up. Every player needs the mod with the same settings.
 
 ## About this mod
 

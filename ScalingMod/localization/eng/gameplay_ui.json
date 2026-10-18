@@ -6,5 +6,10 @@
   "SCALINGMOD-MILESTONE.continue": "Continue",
   "SCALINGMOD-MILESTONE_RELIC.title": "{relic} ({position}/{total})",
   "SCALINGMOD-MILESTONE_RELIC.body": "[img=96x96]{icon}[/img]\n{description}\n\n[gold]This pickup effect repeats.[/gold]",
-  "SCALINGMOD-MILESTONE_RELIC.trigger": "Repeat"
+  "SCALINGMOD-MILESTONE_RELIC.trigger": "Repeat",
+  "SCALINGMOD-ENEMY_TIP.title": "Scaled ({Scaling})",
+  "SCALINGMOD-ENEMY_TIP.description": "HP, Block, defensive statuses [red]{EnemyDefense}[/red]\nBase damage, offensive statuses [red]{EnemyOffense}[/red]",
+  "SCALINGMOD-REWARD_TIP.title": "If you take this",
+  "SCALINGMOD-REWARD_TIP.description": "Scaling [gold]{ScalingBefore}[/gold] → [gold]{ScalingAfter}[/gold]\n[red]Enemies[/red]\nHP, Block, defensive statuses {EnemyDefenseBefore} → [red]{EnemyDefenseAfter}[/red]\nBase damage, offensive statuses {EnemyOffenseBefore} → [red]{EnemyOffenseAfter}[/red]\n[green]You[/green]\nGold, Max HP, relics, potions {RewardsBefore} → [green]{RewardsAfter}[/green]\nCard reward upgrade chance {UpgradeChanceBefore} → [green]{UpgradeChanceAfter}[/green]{Milestone}",
+  "SCALINGMOD-REWARD_TIP.milestone": "[gold]Reaches {level}: relic pickup effects repeat and cards can be upgraded once more.[/gold]"
 }

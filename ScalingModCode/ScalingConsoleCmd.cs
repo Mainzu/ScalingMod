@@ -31,11 +31,10 @@ public class ScalingConsoleCmd : AbstractConsoleCmd
             return new CmdResult(success: false, "A run does not appear to be in progress");
         }
 
-        ScalingRelic? relic = issuingPlayer.GetRelic<ScalingRelic>();
         string action = args.Length > 0 ? args[0].ToLowerInvariant() : "get";
         if (action == "get")
         {
-            return new CmdResult(success: true, $"Scaling is {relic?.X ?? 0m:0.00}");
+            return new CmdResult(success: true, $"Party scaling is {ScalingParty.X(issuingPlayer.RunState):0.00}");
         }
         if (action is not ("add" or "set"))
         {
@@ -47,22 +46,17 @@ public class ScalingConsoleCmd : AbstractConsoleCmd
         }
 
         int hundredths = (int)Math.Round(amount * 100m);
-        int current = relic?.Hundredths ?? 0;
+        int current = ScalingParty.Hundredths(issuingPlayer.RunState);
         int target = Math.Max(0, action == "add" ? current + hundredths : hundredths);
-        return new CmdResult(Apply(issuingPlayer, action, target), success: true, $"Scaling set to {target / 100m:0.00}");
+        return new CmdResult(Apply(issuingPlayer, action, target), success: true, $"Party scaling set to {target / 100m:0.00}");
     }
 
-    private static async Task Apply(Player player, string action, int target)
+    private static Task Apply(Player player, string action, int target)
     {
-        ScalingRelic relic = player.GetRelic<ScalingRelic>() ?? await RelicCmd.Obtain<ScalingRelic>(player);
-        if (action == "add" && target > relic.Hundredths)
-        {
-            await relic.Gain(target - relic.Hundredths);
-        }
-        else
-        {
-            relic.Hundredths = target;
-        }
+        int current = ScalingParty.Hundredths(player.RunState);
+        return action == "add" && target > current
+            ? ScalingParty.Gain(player.RunState, target - current)
+            : ScalingParty.Set(player.RunState, target);
     }
 
     public override CompletionResult GetArgumentCompletions(Player? player, string[] args)
