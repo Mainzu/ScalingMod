@@ -1,4 +1,5 @@
 {
+  "SCALINGMOD-GAIN_BONUS": "+{amount}（來自遞增）",
   "SCALINGMOD-SCALING_REWARD": "遞增（+{amount}）",
   "SCALINGMOD-MILESTONE.title": "遞增值達到{level}！",
   "SCALINGMOD-MILESTONE.body": "[gold]卡牌升級上限+1[/gold]\n相容的卡牌現在最多可以升級[green]{limit}[/green]次。\n\n你有[gold]{relics}[/gold]個遺物將重複觸發拾取時效果。",

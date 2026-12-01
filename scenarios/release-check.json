@@ -1,0 +1,12 @@
+{
+  "character": "IRONCLAD",
+  "seed": "RELEASE1",
+  "mods": ["ScalingMod"],
+  "console": [
+    "scaling set 0.99",
+    "relic add AKABEKO",
+    "relic add BEATING_REMNANT",
+    "relic add STRAWBERRY",
+    "fight SLIMES_WEAK"
+  ]
+}

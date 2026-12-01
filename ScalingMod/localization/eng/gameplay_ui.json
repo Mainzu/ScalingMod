@@ -1,4 +1,5 @@
 {
+  "SCALINGMOD-GAIN_BONUS": "+{amount} from Scaling",
   "SCALINGMOD-SCALING_REWARD": "Scaling (+{amount})",
   "SCALINGMOD-MILESTONE.title": "Scaling reached {level}!",
   "SCALINGMOD-MILESTONE.body": "[gold]Card upgrade limit +1[/gold]\nCompatible cards can now be upgraded up to [green]{limit}[/green] times.\n\n[gold]{relics}[/gold] of your relics will now repeat their pickup effect.",

@@ -1,0 +1,16 @@
+{
+  "character": "DEFECT",
+  "seed": "PREVIEW2",
+  "mods": ["ScalingMod"],
+  "console": [
+    "scaling set 0.9",
+    "relic add AKABEKO",
+    "relic add VAJRA",
+    "relic add BAG_OF_MARBLES",
+    "relic add STRAWBERRY",
+    "relic add PEAR",
+    "relic add OLD_COIN",
+    "act 3",
+    "fight KNIGHTS_ELITE"
+  ]
+}

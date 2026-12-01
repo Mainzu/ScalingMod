@@ -18,11 +18,13 @@ public static class ScalingSettings
         _ => HostSettings.Current.Normal,
     };
 
-    /// Enemy HP, Block and survival statuses.
-    public static decimal EnemyDefenseMultiplier(decimal x) => (decimal)Math.Exp((double)x);
+    /// Enemy HP, Block and survival statuses: e^(k·x), k from the config (the host's in co-op).
+    public static decimal EnemyDefenseMultiplier(decimal x) =>
+        (decimal)Math.Exp(HostSettings.Current.DefenseExponent / 100.0 * (double)x);
 
-    /// Enemy damage and offensive statuses.
-    public static decimal EnemyOffenseMultiplier(decimal x) => (decimal)Math.Pow(2, 0.5 * (double)x);
+    /// Enemy damage and offensive statuses: 2^(k·x/2), k from the config (the host's in co-op).
+    public static decimal EnemyOffenseMultiplier(decimal x) =>
+        (decimal)Math.Pow(2, 0.5 * HostSettings.Current.OffenseExponent / 100.0 * (double)x);
 
     /// Player rewards: gold, max HP gain, relic and potion effects.
     public static decimal RewardMultiplier(decimal x) => 1m + x;

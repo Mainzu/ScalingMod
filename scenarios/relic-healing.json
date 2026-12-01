@@ -1,0 +1,10 @@
+{
+  "character": "IRONCLAD",
+  "seed": "HEAL1",
+  "mods": ["ScalingMod"],
+  "console": [
+    "scaling set 2",
+    "relic add LIZARD_TAIL",
+    "fight SLIMES_WEAK"
+  ]
+}

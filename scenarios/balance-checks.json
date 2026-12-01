@@ -1,0 +1,12 @@
+{
+  "character": "IRONCLAD",
+  "seed": "TOAD1",
+  "mods": ["ScalingMod"],
+  "console": [
+    "scaling set 2",
+    "fight SPINY_TOAD_NORMAL",
+    "relic add BEATING_REMNANT",
+    "energy 99",
+    "card MONARCHS_GAZE Hand"
+  ]
+}

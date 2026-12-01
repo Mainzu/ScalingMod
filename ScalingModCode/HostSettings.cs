@@ -17,7 +17,7 @@ namespace ScalingMod.ScalingModCode;
 /// </summary>
 public static class HostSettings
 {
-    public readonly record struct Values(int Starting, int Normal, int Elite, int Boss);
+    public readonly record struct Values(int Starting, int Normal, int Elite, int Boss, int DefenseExponent, int OffenseExponent);
 
     private static Values? _fromHost;
 
@@ -28,7 +28,9 @@ public static class HostSettings
         ScalingConfig.ToHundredths(ScalingConfig.StartingScaling),
         ScalingConfig.ToHundredths(ScalingConfig.NormalFightReward),
         ScalingConfig.ToHundredths(ScalingConfig.EliteFightReward),
-        ScalingConfig.ToHundredths(ScalingConfig.BossFightReward));
+        ScalingConfig.ToHundredths(ScalingConfig.BossFightReward),
+        ScalingConfig.ToHundredths(ScalingConfig.EnemyDefenseExponent),
+        ScalingConfig.ToHundredths(ScalingConfig.EnemyOffenseExponent));
 
     /// Gives every player the Scaling relic at the starting value. Used for single player at run creation, and in
     /// co-op by the host and by clients (with the host's value) so every machine ends up with the same relics.
@@ -55,13 +57,14 @@ public static class HostSettings
         if (newRun && state != null) ApplyStarting(state.Players, v.Starting);
         CustomMessageWrapper.Send(new HostSettingsMessage
         {
-            starting = v.Starting, normal = v.Normal, elite = v.Elite, boss = v.Boss, newRun = newRun,
+            starting = v.Starting, normal = v.Normal, elite = v.Elite, boss = v.Boss,
+            defenseExponent = v.DefenseExponent, offenseExponent = v.OffenseExponent, newRun = newRun,
         }, netService);
     }
 
     public class HostSettingsMessage : ICustomMessage
     {
-        public int starting, normal, elite, boss;
+        public int starting, normal, elite, boss, defenseExponent, offenseExponent;
         public bool newRun;
 
         public bool ShouldBroadcast => true;
@@ -72,6 +75,8 @@ public static class HostSettings
             writer.WriteInt(normal, 32);
             writer.WriteInt(elite, 32);
             writer.WriteInt(boss, 32);
+            writer.WriteInt(defenseExponent, 32);
+            writer.WriteInt(offenseExponent, 32);
             writer.WriteInt(newRun ? 1 : 0, 8);
         }
 
@@ -81,13 +86,15 @@ public static class HostSettings
             normal = reader.ReadInt(32);
             elite = reader.ReadInt(32);
             boss = reader.ReadInt(32);
+            defenseExponent = reader.ReadInt(32);
+            offenseExponent = reader.ReadInt(32);
             newRun = reader.ReadInt(8) != 0;
         }
 
         public void HandleMessage(ulong senderId)
         {
-            _fromHost = new Values(starting, normal, elite, boss);
-            MainFile.Logger.Info($"Using host's Scaling settings: start {starting}, rewards {normal}/{elite}/{boss} (hundredths)");
+            _fromHost = new Values(starting, normal, elite, boss, defenseExponent, offenseExponent);
+            MainFile.Logger.Info($"Using host's Scaling settings: start {starting}, rewards {normal}/{elite}/{boss}, enemy exponents {defenseExponent}/{offenseExponent} (hundredths)");
 
             // Messages are held until the run has finished setting up, so no fight has happened yet on a new run.
             RunState? state = RunManager.Instance?.DebugOnlyGetState();

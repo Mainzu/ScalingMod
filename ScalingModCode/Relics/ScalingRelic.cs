@@ -1,5 +1,6 @@
 using BaseLib.Abstracts;
 using BaseLib.Utils;
+using HarmonyLib;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -8,10 +9,10 @@ using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.RelicPools;
-using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.TestSupport;
 using MegaCrit.Sts2.Core.ValueProps;
+using ScalingMod.ScalingModCode.Patches;
 using ScalingMod.ScalingModCode.Ui;
 using static ScalingMod.ScalingModCode.ScalingSettings;
 
@@ -63,7 +64,14 @@ public sealed class ScalingRelic : ScalingModRelic
     }
 
     // Only obtainable through the Scaling reward, never from random relic drops.
-    public override bool IsAllowed(IRunState runState) => false;
+    [HarmonyPatch(typeof(RelicModel), nameof(RelicModel.IsAllowed))]
+    private static class ExcludeFromRandomDrops
+    {
+        public static void Postfix(RelicModel __instance, ref bool __result)
+        {
+            if (__instance is ScalingRelic) __result = false;
+        }
+    }
 
     /// For each whole number in (fromLevel, toLevel], repeats the pickup effects of the player's other relics.
     /// The range is fixed by the caller, so overlapping gains (another player's pickup arriving mid-loop) never
@@ -89,7 +97,9 @@ public sealed class ScalingRelic : ScalingModRelic
     public override decimal ModifyGoldGained(Player player, decimal amount)
     {
         if (player != Owner) return amount;
-        return amount * RewardMultiplier(X);
+        decimal scaled = amount * RewardMultiplier(X);
+        GoldGainFeedbackPatch.Record(player, amount, scaled);
+        return scaled;
     }
 
     public override decimal ModifyCardRewardUpgradeOdds(Player player, CardModel card, decimal odds)

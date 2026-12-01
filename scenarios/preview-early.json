@@ -1,0 +1,11 @@
+{
+  "character": "DEFECT",
+  "seed": "PREVIEW1",
+  "mods": ["ScalingMod"],
+  "console": [
+    "scaling set 0.47",
+    "relic add AKABEKO",
+    "relic add STRAWBERRY",
+    "fight SLIMES_WEAK"
+  ]
+}

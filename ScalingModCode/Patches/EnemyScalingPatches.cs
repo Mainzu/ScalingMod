@@ -1,3 +1,4 @@
+using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -21,7 +22,7 @@ public static class EnemyScalingPatches
 {
     /// Survival statuses on enemies, scaled by e^x. Starts from the powers the game itself scales in multiplayer
     /// (ShouldScaleInMultiplayer), plus damage caps and powers that reduce damage taken by their owner.
-    private static readonly HashSet<Type> DefensivePowers =
+    internal static readonly HashSet<Type> DefensivePowers =
     [
         typeof(HardToKillPower), typeof(ColossusPower), typeof(CoveredPower), typeof(GuardedPower),
         typeof(InterceptPower), typeof(SoarPower), typeof(TankPower),
@@ -29,7 +30,7 @@ public static class EnemyScalingPatches
 
     /// Offensive statuses on enemies, scaled by 2^(x/2). Powers that add to their owner's damage.
     /// Generators like Ritual are left out: the Strength they grant is scaled when applied.
-    private static readonly HashSet<Type> OffensivePowers =
+    internal static readonly HashSet<Type> OffensivePowers =
     [
         typeof(StrengthPower), typeof(VigorPower), typeof(AccuracyPower), typeof(DoubleDamagePower),
         typeof(LethalityPower), typeof(TrackingPower), typeof(ThornsPower),
@@ -67,14 +68,27 @@ public static class EnemyScalingPatches
             decimal x = EnemyX(combatState.RunState);
             if (x <= 0m) return;
 
+            if (TemporaryEffects.Running is { } running)
+            {
+                // Tender takes 1 Strength and Dexterity per card and gives back the count at end of turn. Scaling
+                // both by the same whole number keeps them even; a fractional one would round each card separately.
+                if (running == typeof(TenderPower))
+                {
+                    __result *= Math.Round(EnemyOffenseMultiplier(x), MidpointRounding.AwayFromZero);
+                }
+                return;
+            }
+
             decimal multiplier = MultiplierFor(canonicalPower, target, giver, __result);
             if (multiplier == 1m) return;
             __result = Math.Round(__result * multiplier, MidpointRounding.AwayFromZero);
 
             decimal MultiplierFor(PowerModel power, Creature to, Creature? from, decimal amount)
             {
-                // Enemies gaining buffs. Negative amounts (e.g. the player removing Strength) are left alone.
-                if (to.Side == CombatSide.Enemy && amount > 0m)
+                // Enemies gaining buffs, and enemies taking their own buffs away again (Spiny Toad adds 5 Thorns,
+                // then removes 5): scaling both sides keeps the pair even. Negative amounts from anyone else
+                // (e.g. the player removing Strength) are left alone.
+                if (to.Side == CombatSide.Enemy && (amount > 0m || from == to))
                 {
                     if (IsDefensive(power)) return EnemyDefenseMultiplier(x);
                     if (OffensivePowers.Contains(power.GetType())) return EnemyOffenseMultiplier(x);
@@ -89,5 +103,80 @@ public static class EnemyScalingPatches
                 return 1m;
             }
         }
+    }
+
+    /// <summary>
+    /// Powers that add a stat for a while and take it away again later. The amounts they add and take away are
+    /// left unscaled, so the pair always cancels; otherwise the scaled half leaves a permanent remainder (an enemy
+    /// gets back more Strength than a Strength-down card took, or Tender takes 2 per card and gives back 1).
+    /// The temporary power's own amount is still scaled like any other status. Tender is the exception: it is
+    /// scaled by a whole number (see <see cref="StatusAmount"/>).
+    /// </summary>
+    [HarmonyPatch]
+    public static class TemporaryEffects
+    {
+        // The power whose method is running. Flows into the patched async methods' continuations, so applies made
+        // after an await are covered too.
+        private static readonly AsyncLocal<Type?> Inside = new();
+
+        internal static Type? Running => Inside.Value;
+
+        /// The power methods where vanilla temporary powers add or take away their stat.
+        internal static readonly string[] DefaultMethods =
+        [
+            nameof(PowerModel.BeforeApplied), nameof(PowerModel.AfterPowerAmountChanged),
+            nameof(PowerModel.AfterSideTurnEnd), nameof(PowerModel.AfterCardPlayed),
+        ];
+
+        private static readonly HashSet<MethodBase> Patched = [];
+        private static readonly Harmony RuntimeHarmony = new($"{MainFile.ModId}.TemporaryEffects");
+
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            Type[] powers =
+            [
+                typeof(TemporaryStrengthPower), typeof(TemporaryDexterityPower), typeof(TemporaryFocusPower),
+                typeof(TemporaryThornsPower), typeof(TenderPower),
+            ];
+            foreach (MethodBase method in powers.SelectMany(power => MethodsOf(power, DefaultMethods)))
+            {
+                if (Patched.Add(method)) yield return method;
+            }
+        }
+
+        /// The overrides of the named methods on the power type and its base classes, up to PowerModel.
+        private static IEnumerable<MethodBase> MethodsOf(Type power, IEnumerable<string> names)
+        {
+            for (Type? type = power; type != null && type != typeof(PowerModel); type = type.BaseType)
+            {
+                foreach (string name in names)
+                {
+                    if (AccessTools.DeclaredMethod(type, name) is { } method) yield return method;
+                }
+            }
+        }
+
+        /// Patches another mod's power at runtime (see <see cref="ScalingApi.RegisterTemporaryPower"/>).
+        internal static void Register(Type power, IEnumerable<string> methodNames)
+        {
+            lock (Patched)
+            {
+                foreach (MethodBase method in MethodsOf(power, methodNames).ToList())
+                {
+                    if (!Patched.Add(method)) continue;
+                    RuntimeHarmony.Patch(method,
+                        prefix: new HarmonyMethod(AccessTools.Method(typeof(TemporaryEffects), nameof(Prefix))),
+                        finalizer: new HarmonyMethod(AccessTools.Method(typeof(TemporaryEffects), nameof(Finalizer))));
+                }
+            }
+        }
+
+        private static void Prefix(MethodBase __originalMethod, out Type? __state)
+        {
+            __state = Inside.Value;
+            Inside.Value = __originalMethod.DeclaringType;
+        }
+
+        private static void Finalizer(Type? __state) => Inside.Value = __state;
     }
 }

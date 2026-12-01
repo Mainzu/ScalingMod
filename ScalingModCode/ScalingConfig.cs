@@ -22,6 +22,14 @@ public class ScalingConfig : SimpleModConfig
     [ConfigSlider(0.0, 1.0, 0.01, Format = "{0:0.00}")]
     public static double BossFightReward { get; set; } = 0.25;
 
+    // Multiplies x inside the enemy exponents: e^(k·x) for defense, 2^(k·x/2) for offense.
+    [ConfigSection("EnemySection")]
+    [ConfigSlider(0.5, 3.0, 0.05, Format = "{0:0.00}")]
+    public static double EnemyDefenseExponent { get; set; } = 1.0;
+
+    [ConfigSlider(0.5, 3.0, 0.05, Format = "{0:0.00}")]
+    public static double EnemyOffenseExponent { get; set; } = 1.0;
+
     // Display only, per player: not synced from the host in co-op.
     [ConfigSection("DisplaySection")]
     public static bool ShowRewardPreview { get; set; } = true;

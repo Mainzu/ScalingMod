@@ -1,0 +1,10 @@
+{
+  "character": "IRONCLAD",
+  "seed": "TENDER1",
+  "mods": ["ScalingMod"],
+  "console": [
+    "scaling set 2",
+    "fight HUNTER_KILLER_NORMAL",
+    "energy 99"
+  ]
+}

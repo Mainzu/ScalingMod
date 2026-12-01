@@ -1,0 +1,11 @@
+{
+  "character": "IRONCLAD",
+  "seed": "PARRY1",
+  "mods": ["ScalingMod"],
+  "console": [
+    "scaling set 1",
+    "fight SLIMES_WEAK",
+    "relic add PARRYING_SHIELD",
+    "block 12 0"
+  ]
+}

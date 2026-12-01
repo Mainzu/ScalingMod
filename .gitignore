@@ -15,3 +15,5 @@ workshop/content/
 workshop/mod-uploader.log
 mod-uploader.log
 /Previews/
+# Preview images for review (rebuilt by workshop/record-previews.ps1)
+workshop/previews-new/

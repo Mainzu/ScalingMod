@@ -21,13 +21,13 @@ Take no attack damage in a fight and two Scaling pickups are offered instead of 
 
 ### You (linear)
 
-- Gold, Max HP gains, relic effects and potion effects: **× (1 + scaling)**
+- Gold, Max HP gains, relic effects and potion effects: **× (1 + scaling)**. Exceptions: Parrying Shield's "at least 10 Block" is a threshold and stays 10; heals given as a percentage of Max HP (Lizard Tail) stay the same percentage; and Beating Remnant's 20 HP-per-turn cap grows with enemy damage (× 2^(scaling / 2)) so it stays as strong as in a normal run.
 - Card reward upgrade chance: **+scaling**. Above 100%, each full 100% is a guaranteed upgrade and the rest is the chance of one more.
 - Every whole number of scaling: your relics repeat their pickup effects (shown one by one), and compatible cards can be upgraded one more time.
 
 ### Configuration
 
-In the Mod Config menu you can set the starting scaling of new runs and how much each reward is worth (in co-op, the host's settings are used), and turn the reward preview and enemy tooltips off. The dev console has a `scaling` command: `scaling add 0.5`, `scaling set 1`, `scaling get`.
+In the Mod Config menu you can set the starting scaling of new runs and how much each reward is worth (in co-op, the host's settings are used), and turn the reward preview and enemy tooltips off. For a harder (or gentler) curve, **Defense growth** and **Offense growth** (0.50 to 3.00, default 1.00) multiply the scaling inside the enemy exponents: e^(growth × scaling) and 2^(growth × scaling / 2). At 2.00, enemies at scaling 1 are as strong as they'd normally be at scaling 2. The dev console has a `scaling` command: `scaling add 0.5`, `scaling set 1`, `scaling get`.
 
 ### Languages
 
@@ -38,6 +38,32 @@ English, Simplified Chinese and Traditional Chinese. Other languages fall back t
 Subscribe on the Steam Workshop, along with [BaseLib](https://steamcommunity.com/sharedfiles/filedetails/?id=3737335127).
 
 In co-op, scaling is shared by the whole party: every player's pickups add to one party total, enemies scale by it, and everyone gets the same rewards. Decide together how much to pick up. The host's Mod Config settings apply to everyone.
+
+## For mod authors
+
+Scaling has a small public API, `ScalingMod.ScalingApi`, for mods that add enemy powers or relics, or want to scale their own things the same way. It only uses game and system types, so you can call it directly (reference `ScalingMod.dll`) or through reflection as an optional dependency. Register in your mod's initializer.
+
+| Method | What it does |
+| --- | --- |
+| `GetScaling(IRunState)` | The party's scaling, e.g. `1.25` (0 when not in use) |
+| `EnemyOffenseMultiplier(IRunState)` / `EnemyDefenseMultiplier(IRunState)` / `RewardMultiplier(IRunState)` | The multipliers in effect right now, including the growth settings |
+| `RegisterOffensivePower(Type)` | Enemies gaining this power get it scaled like Strength. For powers that add to their owner's damage |
+| `RegisterDefensivePower(Type)` | Enemies gaining this power get it scaled like Plating. For powers that keep their owner alive |
+| `RegisterTemporaryPower(Type, params string[] methods)` | A power that adds a stat and takes it away later. What its methods apply stays unscaled so the two halves cancel |
+| `RegisterConstantVar(Type relicOrPotion, string var)` | Never scale this variable: it doesn't depend on scaling (Parrying Shield's "at least 10 Block") |
+| `RegisterEnemyOffenseVar(Type relicOrPotion, string var)` | Scale this variable with enemy damage instead of rewards (Beating Remnant's HP-per-turn cap) |
+| `RegisterEnemyDefenseVar(Type relicOrPotion, string var)` | Scale this variable with enemy HP and Block instead of rewards (damage meant to take a fixed share of enemy HP) |
+
+The three `Register…Var` methods take a relic or potion type and a variable name from its `CanonicalVars` (e.g. `"Block"`, `"MaxHpLoss"`); tooltips follow. They only apply to relics and potions, since those are the only numbers Scaling scales on your side.
+
+Optional dependency through reflection:
+
+```csharp
+Type? api = Type.GetType("ScalingMod.ScalingApi, ScalingMod");
+api?.GetMethod("RegisterOffensivePower")?.Invoke(null, [typeof(MyRagePower)]);
+```
+
+Through reflection, `params` isn't expanded: call `RegisterTemporaryPower` with two arguments, `[typeof(MyPower), Array.Empty<string>()]` for the default methods. `ScalingApi.Version` (currently 1) goes up when methods are added.
 
 ## About this mod
 
@@ -66,6 +92,7 @@ Generated from Alchyr's `Alchyr.Sts2.Templates` (Content template, v2.5.2), buil
 | `ScalingModCode/MainFile.cs` | Entry point (`[ModInitializer]`): applies Harmony patches, registers the config |
 | `ScalingModCode/ScalingSettings.cs` | Scaling formulas |
 | `ScalingModCode/ScalingConfig.cs` | Mod Config settings |
+| `ScalingModCode/ScalingApi.cs` | Public API for other mods |
 | `ScalingModCode/Relics/ScalingRelic.cs` | Stores scaling for the run; gold and upgrade-chance hooks, milestones |
 | `ScalingModCode/Rewards/` | The Scaling reward and the model that offers it after fights |
 | `ScalingModCode/Patches/` | Enemy scaling, relic/potion scaling, max HP, card upgrades, starting scaling |
@@ -98,6 +125,7 @@ Uses Mega Crit's official uploader, [megacrit/sts2-mod-uploader](https://github.
 | `workshop/workshop.json` | Title, description (Steam BBCode), visibility, change note, tags, dependencies (BaseLib = `3737335127`) |
 | `workshop/image.png` | Workshop thumbnail, must be under 1 MB |
 | `workshop/previews/` | Extra screenshots on the Workshop page, each under 1 MB. Synced by filename on every upload: files missing here are removed from the page |
+| `workshop/previews-new/` | Fresh screenshots from `record-previews.ps1` for review; not committed |
 | `workshop/content/` | Files to upload; generated by `prepare.ps1`, not committed |
 | `workshop/mod_id.txt` | Written by the uploader on first upload; commit it so updates go to the same item |
 
@@ -110,7 +138,8 @@ Uses Mega Crit's official uploader, [megacrit/sts2-mod-uploader](https://github.
    ```
    ModUploader.exe upload -w <path to this repo>/workshop
    ```
-4. `visibility` in `workshop.json` is applied on every upload, so keep it in sync with what you want (changing it on the website alone gets overwritten by the next upload).
+4. To refresh the screenshots (game closed, [Sts2AgentBridge](../Sts2AgentBridge) installed, ffmpeg on PATH), run `pwsh workshop/record-previews.ps1`. In about two minutes it plays two short test runs on a hidden desktop and writes eight 1920×1080 JPGs to `workshop/previews-new/`: the loot screen with the reward preview, the Scaling relic tooltip early and at 1.00, an enemy's scaling tooltip, the "+N from Scaling" text, the milestone and relic-repeat popups, and a relic with a scaled number. Move the ones you want into `workshop/previews/`. The test runs aren't saved; the scenarios are `scenarios/preview-early.json` and `preview-late.json`.
+5. `visibility` in `workshop.json` is applied on every upload, so keep it in sync with what you want (changing it on the website alone gets overwritten by the next upload).
 
 Tags and categories (e.g. `Modifiers`, `difficulty`) can't be edited on the Steam page; they come from `tags` in `workshop.json`. Use the exact spelling other StS2 Workshop items use.
 
